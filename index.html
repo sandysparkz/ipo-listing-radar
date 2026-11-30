@@ -673,6 +673,24 @@
       return closeDateStr === todayISO;
     }
 
+    function formatDMY(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return dateStr || '-';
+      const parts = dateStr.trim().split('-');
+      if (parts.length === 3 && parts[0].length === 4) {
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+      return dateStr;
+    }
+
+    function formatShortDM(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return dateStr || '-';
+      const parts = dateStr.trim().split('-');
+      if (parts.length === 3 && parts[0].length === 4) {
+        return `${parts[2]}/${parts[1]}`;
+      }
+      return dateStr;
+    }
+
     function startCountdownTimer(nearestCloseDate) {
       if (countdownInterval) clearInterval(countdownInterval);
 
@@ -795,7 +813,7 @@
 
       if (futureOrToday.length > 0) {
         const nearest = futureOrToday[0];
-        document.getElementById('countdown-target').textContent = `${nearest.name} (Closes ${nearest.close_date})`;
+        document.getElementById('countdown-target').textContent = `${nearest.name} (Closes ${formatDMY(nearest.close_date)})`;
         startCountdownTimer(nearest.close_date);
       } else {
         startCountdownTimer(null);
@@ -853,10 +871,10 @@
 
           <td class="py-3.5 px-4 font-mono">
             <div class="flex items-center space-x-1.5">
-              <span class="text-slate-300 font-medium">${ipo.open_date.slice(5)} &rarr; ${ipo.close_date.slice(5)}</span>
+              <span class="text-slate-300 font-medium">${formatShortDM(ipo.open_date)} &rarr; ${formatShortDM(ipo.close_date)}</span>
               ${closesToday ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 pulse-badge">CLOSES TODAY 5 PM</span>' : ''}
             </div>
-            <div class="text-[11px] text-slate-500 mt-0.5">Allot: ${ipo.allotment_date.slice(5)} &bull; List: ${ipo.listing_date.slice(5)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Allot: ${formatShortDM(ipo.allotment_date)} &bull; List: ${formatShortDM(ipo.listing_date)}</div>
           </td>
 
           <td class="py-3.5 px-4 text-right font-mono">
@@ -937,7 +955,7 @@
             </div>
             <div>
               <span class="text-[10px] text-slate-500 block">Closes At (5 PM)</span>
-              <span class="font-semibold ${closesToday ? 'text-rose-400 animate-pulse' : 'text-slate-300'}">${ipo.close_date}</span>
+              <span class="font-semibold ${closesToday ? 'text-rose-400 animate-pulse' : 'text-slate-300'}">${formatDMY(ipo.close_date)}</span>
             </div>
           </div>
 
@@ -978,10 +996,10 @@
       document.getElementById('modal-gmp').textContent = `+₹${ipo.gmp_inr} (${ipo.gmp_percent}%)`;
       document.getElementById('modal-est-gain').textContent = `+₹${Math.round(ipo.est_1_lot_gain).toLocaleString('en-IN')}`;
       
-      document.getElementById('modal-open-date').textContent = ipo.open_date;
-      document.getElementById('modal-close-date').textContent = ipo.close_date;
-      document.getElementById('modal-allotment-date').textContent = ipo.allotment_date;
-      document.getElementById('modal-listing-date').textContent = ipo.listing_date;
+      document.getElementById('modal-open-date').textContent = formatDMY(ipo.open_date);
+      document.getElementById('modal-close-date').textContent = formatDMY(ipo.close_date);
+      document.getElementById('modal-allotment-date').textContent = formatDMY(ipo.allotment_date);
+      document.getElementById('modal-listing-date').textContent = formatDMY(ipo.listing_date);
 
       document.getElementById('modal-qib').textContent = ipo.qib_sub || 'Not Open';
       document.getElementById('modal-nii').textContent = ipo.nii_sub || 'Not Open';

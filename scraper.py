@@ -324,7 +324,13 @@ def send_telegram_notification(data: IPODashboardData):
                 sig_badge = "⚪ <b>UPCOMING</b>"
 
             lines.append(f"🚦 Signal: {sig_badge}")
-            lines.append(f"🗓 Closes: {ipo.close_date} (5:00 PM Cut-Off)")
+            display_close = ipo.close_date
+            try:
+                dt_obj = datetime.strptime(ipo.close_date, "%Y-%m-%d")
+                display_close = dt_obj.strftime("%d/%m/%Y")
+            except Exception:
+                pass
+            lines.append(f"🗓 Closes: {display_close} (5:00 PM Cut-Off)")
 
         lines.append("\n<i>Automated alert via Personal Listing Gain Radar</i>")
         message_text = "\n".join(lines)
