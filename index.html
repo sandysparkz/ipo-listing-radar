@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPO Listing Gain Radar | 1-Lot Personal Retail Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              900: '#312e81',
+            },
+            radar: {
+              bg: '#080c15',
+              card: '#0f172a',
+              cardborder: '#1e293b',
+              surface: '#131e33',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #080c15;
+      color: #e2e8f0;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.02); }
+    }
+    .pulse-badge {
+      animation: pulse-subtle 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Top Sticky Navigation -->
+  <header class="sticky top-0 z-40 bg-[#080c15]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-blue-500 to-emerald-400 p-[1.5px] flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-lg font-extrabold tracking-tight text-white">IPO Listing Gain Radar</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Retail 1-Lot</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Automated personal tracker for ₹14k-₹20k listing-gain bids</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3 sm:space-x-4">
+        <!-- Market IST Time Status -->
+        <div class="hidden md:flex flex-col items-end">
+          <div class="flex items-center space-x-1.5 text-xs">
+            <span id="market-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span id="market-status-text" class="text-slate-300 font-medium">IST Market Hours</span>
+          </div>
+          <span id="last-updated-text" class="text-[11px] text-slate-500 font-mono">Syncing...</span>
+        </div>
+
+        <!-- Manual Refresh Button -->
+        <button id="refresh-btn" onclick="fetchIPOData()" class="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-slate-200 border border-slate-700/80 rounded-lg transition-all shadow-sm">
+          <svg id="refresh-icon" class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Summary Bar (4 Cards) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      
+      <!-- KPI 1: Active Budget Mainboard IPOs -->
+      <div class="bg-radar-card border border-radar-cardborder rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
+        <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
+          <span>Active Mainboard IPOs</span>
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+        </div>
+        <div class="flex items-baseline space-x-2">
+          <span id="kpi-active-count" class="text-2xl font-extrabold text-white font-mono">0</span>
+          <span class="text-xs text-slate-400">within ₹20k budget</span>
+        </div>
+        <div class="mt-2 text-[11px] text-emerald-400 flex items-center space-x-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>100% 1-Lot Capable</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Highest Expected 1-Lot Gain -->
+      <div class="bg-radar-card border border-radar-cardborder rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
+        <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
+          <span>Highest 1-Lot Gain</span>
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="flex items-baseline space-x-1.5">
+          <span id="kpi-top-gain" class="text-2xl font-extrabold text-emerald-400 font-mono">+₹0</span>
+          <span id="kpi-top-gain-percent" class="text-xs font-semibold text-emerald-300 font-mono">(+0.0%)</span>
+        </div>
+        <div id="kpi-top-company" class="mt-2 text-[11px] text-slate-400 truncate">
+          Analyzing active watchlist...
+        </div>
+      </div>
+
+      <!-- KPI 3: Nearest Closing Countdown -->
+      <div class="bg-radar-card border border-radar-cardborder rounded-xl p-4 shadow-sm hover:border-slate-700 transition relative overflow-hidden">
+        <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
+          <span>Next Closing Cut-Off</span>
+          <span class="text-[10px] uppercase font-bold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">5 PM IST</span>
+        </div>
+        <div id="countdown-timer" class="text-2xl font-extrabold text-amber-400 font-mono tracking-tight">
+          --h --m --s
+        </div>
+        <div id="countdown-target" class="mt-2 text-[11px] text-slate-400 truncate">
+          Calculating next deadline...
+        </div>
+      </div>
+
+      <!-- KPI 4: Capital Rotation Meter -->
+      <div class="bg-radar-card border border-radar-cardborder rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
+        <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
+          <span>Capital Rotation</span>
+          <span id="capital-budget-label" class="text-[10px] font-mono text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20">Budget: ₹20k</span>
+        </div>
+        <div class="flex items-baseline justify-between text-sm font-mono mt-0.5">
+          <span class="text-slate-300 text-xs">Locked: <strong id="cap-locked" class="text-amber-400 text-base font-bold">₹0</strong></span>
+          <span class="text-slate-300 text-xs">Free: <strong id="cap-free" class="text-emerald-400 text-base font-bold">₹20,000</strong></span>
+        </div>
+        <div class="w-full bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden flex">
+          <div id="cap-progress-bar" class="bg-gradient-to-r from-amber-500 to-indigo-500 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Capital Rotation Strategy Notification Banner -->
+    <div id="rotation-insight-box" class="bg-gradient-to-r from-indigo-950/60 via-slate-900/80 to-slate-900 border border-indigo-500/30 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+      <div class="flex items-center space-x-2.5">
+        <div class="p-1.5 bg-indigo-500/20 rounded-lg text-indigo-400 flex-shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-indigo-300">Smart Capital Rotation Alert:</span>
+          <span id="rotation-insight-text" class="text-slate-300 ml-1">
+            Matangi Rubber closes Dec 3 (Allotment Dec 4). Unblocked funds rotate seamlessly into Encube Ethicals (closes Dec 7) or Integris Medtech (closes Dec 8)!
+          </span>
+        </div>
+      </div>
+      <button onclick="openRulebookModal()" class="flex-shrink-0 text-indigo-400 hover:text-indigo-300 underline font-medium text-[11px]">
+        View 3-Step Playbook →
+      </button>
+    </div>
+
+    <!-- Filter & Search Controls Bar -->
+    <div class="bg-radar-card border border-radar-cardborder rounded-xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      
+      <!-- Status Tabs & Budget Toggle -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800" id="status-tabs">
+          <button onclick="setStatusFilter('all')" data-tab="all" class="tab-btn px-3 py-1 text-xs font-semibold rounded-md bg-indigo-600 text-white transition">All</button>
+          <button onclick="setStatusFilter('open')" data-tab="open" class="tab-btn px-3 py-1 text-xs font-medium text-slate-400 hover:text-white transition">Open / Closing</button>
+          <button onclick="setStatusFilter('upcoming')" data-tab="upcoming" class="tab-btn px-3 py-1 text-xs font-medium text-slate-400 hover:text-white transition">Upcoming</button>
+          <button onclick="setStatusFilter('closed')" data-tab="closed" class="tab-btn px-3 py-1 text-xs font-medium text-slate-400 hover:text-white transition">Closed</button>
+        </div>
+
+        <!-- Budget Checkbox -->
+        <label class="flex items-center space-x-2 text-xs font-medium text-slate-300 cursor-pointer bg-slate-900/60 hover:bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800 transition">
+          <input type="checkbox" id="budget-filter-checkbox" checked onchange="renderDashboard()" class="w-3.5 h-3.5 rounded text-indigo-600 bg-slate-800 border-slate-700 focus:ring-0">
+          <span>≤ ₹20k Budget (Mainboard Only)</span>
+        </label>
+      </div>
+
+      <!-- Search & Sort Dropdowns -->
+      <div class="flex items-center space-x-2.5">
+        <!-- Search Box -->
+        <div class="relative flex-1 sm:w-56">
+          <input type="text" id="search-input" oninput="renderDashboard()" placeholder="Search IPOs..." class="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+          <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <!-- Sort Select -->
+        <select id="sort-select" onchange="renderDashboard()" class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+          <option value="closing_soonest">Closing Soonest</option>
+          <option value="gain_desc">Highest 1-Lot Gain (₹)</option>
+          <option value="gmp_desc">Highest GMP (%)</option>
+          <option value="inv_asc">Lowest 1-Lot Cost (₹)</option>
+          <option value="name_asc">Name (A-Z)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="hidden lg:block bg-radar-card border border-radar-cardborder rounded-xl overflow-hidden shadow-lg">
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-900/90 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <th class="py-3 px-4">IPO Name & Issue</th>
+              <th class="py-3 px-4">Dates & 5 PM Deadline</th>
+              <th class="py-3 px-4 text-right">1-Lot Required</th>
+              <th class="py-3 px-4 text-right">Live GMP</th>
+              <th class="py-3 px-4 text-right">Est. 1-Lot Gain</th>
+              <th class="py-3 px-4 text-center">Subscription (QIB/NII/Retail)</th>
+              <th class="py-3 px-4 text-center">Signal Verdict</th>
+              <th class="py-3 px-4 text-center">My Tracker</th>
+              <th class="py-3 px-3 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="desktop-table-body" class="divide-y divide-slate-800/60 text-xs">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Cards View -->
+    <div id="mobile-cards-grid" class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Populated via JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-radar-card border border-radar-cardborder rounded-xl p-8 text-center space-y-3">
+      <div class="w-12 h-12 mx-auto rounded-full bg-slate-800/80 flex items-center justify-center text-slate-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <p class="text-sm font-semibold text-slate-300">No IPOs matched your active filter.</p>
+      <p class="text-xs text-slate-500">Try unchecking "Within ₹20k Budget" or changing your search criteria.</p>
+    </div>
+
+    <!-- Listing-Gain Rulebook Section -->
+    <section class="bg-radar-card border border-radar-cardborder rounded-xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          <h2 class="text-sm font-bold text-white tracking-wide uppercase">The 1-Lot Retail Listing-Gain Rulebook</h2>
+        </div>
+        <span class="text-xs font-mono text-slate-400">Max Budget: ₹14,000 - ₹20,000</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <!-- Rule 1 -->
+        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-800 space-y-2 hover:border-indigo-500/40 transition">
+          <div class="flex items-center space-x-2">
+            <span class="w-5 h-5 rounded-full bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 flex items-center justify-center font-bold font-mono">1</span>
+            <h3 class="font-bold text-slate-200">The Day 3 QIB Rule</h3>
+          </div>
+          <p class="text-slate-400 leading-relaxed">
+            Never apply on Day 1 or Day 2 blindly. Wait until Day 3 between <strong class="text-slate-200 font-mono">11:00 AM – 2:30 PM</strong>. Verify that institutional <strong class="text-emerald-400">QIB subscription exceeds 5.0x</strong>. If institutions stay away, listing gains usually evaporate.
+          </p>
+        </div>
+
+        <!-- Rule 2 -->
+        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-800 space-y-2 hover:border-amber-500/40 transition">
+          <div class="flex items-center space-x-2">
+            <span class="w-5 h-5 rounded-full bg-amber-600/30 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold font-mono">2</span>
+            <h3 class="font-bold text-slate-200">Cut-Off Price & 5 PM Mandate</h3>
+          </div>
+          <p class="text-slate-400 leading-relaxed">
+            Always select <strong class="text-slate-200">Cut-Off Price</strong> when placing your retail bid. Approve the UPI mandate in GPay/PhonePe/BHIM before <strong class="text-amber-400 font-mono">5:00 PM IST sharp</strong> on closing day. Unapproved mandates are disqualified immediately.
+          </p>
+        </div>
+
+        <!-- Rule 3 -->
+        <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-800 space-y-2 hover:border-emerald-500/40 transition">
+          <div class="flex items-center space-x-2">
+            <span class="w-5 h-5 rounded-full bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold font-mono">3</span>
+            <h3 class="font-bold text-slate-200">Master Capital Rotation</h3>
+          </div>
+          <p class="text-slate-400 leading-relaxed">
+            With ₹20,000 capital, you don't need ₹80k to bid for 4 IPOs! Rotate unblocked funds: Dec 1-3 bids unblock on <strong class="text-slate-200 font-mono">Dec 4/5</strong>, allowing you to instantly bid for Dec 3-7 and Dec 4-8 issues without adding fresh capital.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Detail Modal / Drawer -->
+  <div id="ipo-detail-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div>
+        <div class="flex items-center space-x-2">
+          <span id="modal-segment-badge" class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Mainboard</span>
+          <span id="modal-signal-badge" class="text-[10px] uppercase font-bold px-2 py-0.5 rounded">Signal</span>
+        </div>
+        <h2 id="modal-ipo-name" class="text-xl font-extrabold text-white mt-1">Company Name</h2>
+        <p id="modal-verdict-reason" class="text-xs text-slate-300 mt-1 italic"></p>
+      </div>
+
+      <!-- Financial Data Grid -->
+      <div class="grid grid-cols-2 gap-3 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 text-xs">
+        <div>
+          <span class="text-slate-500">Price Band</span>
+          <div id="modal-price-band" class="font-mono font-semibold text-slate-200">--</div>
+        </div>
+        <div>
+          <span class="text-slate-500">Lot Size (1 Lot)</span>
+          <div id="modal-lot-size" class="font-mono font-semibold text-slate-200">--</div>
+        </div>
+        <div>
+          <span class="text-slate-500">Min 1-Lot Capital</span>
+          <div id="modal-min-inv" class="font-mono font-bold text-amber-400">--</div>
+        </div>
+        <div>
+          <span class="text-slate-500">Retail Quota</span>
+          <div id="modal-retail-quota" class="font-mono font-semibold text-indigo-400">--</div>
+        </div>
+        <div>
+          <span class="text-slate-500">Live GMP</span>
+          <div id="modal-gmp" class="font-mono font-bold text-emerald-400">--</div>
+        </div>
+        <div>
+          <span class="text-slate-500">Est. 1-Lot Gain</span>
+          <div id="modal-est-gain" class="font-mono font-extrabold text-emerald-400">--</div>
+        </div>
+      </div>
+
+      <!-- Key Dates Timeline -->
+      <div class="space-y-1.5 text-xs">
+        <h4 class="font-semibold text-slate-400 uppercase text-[10px] tracking-wider">Milestones & Rotation Timeline</h4>
+        <div class="grid grid-cols-4 gap-2 text-center text-[11px] font-mono">
+          <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
+            <span class="text-slate-500 text-[10px] block">Open</span>
+            <span id="modal-open-date" class="text-slate-200 font-semibold">--</span>
+          </div>
+          <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
+            <span class="text-slate-500 text-[10px] block">Close (5 PM)</span>
+            <span id="modal-close-date" class="text-amber-400 font-semibold">--</span>
+          </div>
+          <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
+            <span class="text-slate-500 text-[10px] block">Allotment</span>
+            <span id="modal-allotment-date" class="text-slate-200 font-semibold">--</span>
+          </div>
+          <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
+            <span class="text-slate-500 text-[10px] block">Listing</span>
+            <span id="modal-listing-date" class="text-emerald-400 font-semibold">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Subscription Matrix -->
+      <div class="space-y-1.5 text-xs">
+        <h4 class="font-semibold text-slate-400 uppercase text-[10px] tracking-wider">Subscription Times</h4>
+        <div class="grid grid-cols-4 gap-2 text-center text-xs font-mono">
+          <div class="bg-slate-950 p-2 rounded border border-slate-800">
+            <span class="text-slate-500 text-[10px] block">QIB</span>
+            <span id="modal-qib" class="text-indigo-400 font-bold">--</span>
+          </div>
+          <div class="bg-slate-950 p-2 rounded border border-slate-800">
+            <span class="text-slate-500 text-[10px] block">NII</span>
+            <span id="modal-nii" class="text-slate-200 font-bold">--</span>
+          </div>
+          <div class="bg-slate-950 p-2 rounded border border-slate-800">
+            <span class="text-slate-500 text-[10px] block">Retail</span>
+            <span id="modal-retail" class="text-slate-200 font-bold">--</span>
+          </div>
+          <div class="bg-slate-950 p-2 rounded border border-slate-800">
+            <span class="text-slate-500 text-[10px] block">Total</span>
+            <span id="modal-total" class="text-emerald-400 font-bold">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+        <div class="flex items-center space-x-2 text-xs">
+          <span class="text-slate-400">My Status:</span>
+          <select id="modal-user-status" onchange="updateModalStatus(this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="Watching">Watching</option>
+            <option value="Applied">Applied (UPI Approved)</option>
+            <option value="Allotted">Allotted</option>
+            <option value="Not Allotted">Not Allotted (Unblocked)</option>
+          </select>
+        </div>
+        <button onclick="closeModal()" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-lg transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Playbook Modal -->
+  <div id="playbook-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative text-xs">
+      <button onclick="closePlaybookModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <h3 class="text-base font-bold text-white flex items-center space-x-2">
+        <span>🚀</span>
+        <span>Retail Capital Rotation Strategy (Dec 2026 Batch)</span>
+      </h3>
+      <p class="text-slate-300 leading-relaxed">
+        With a single ₹20,000 allotment budget, here is the verified mathematical sequence to bid across all top contenders without adding extra capital:
+      </p>
+      <div class="space-y-2 border-l-2 border-indigo-500 pl-3">
+        <div>
+          <strong class="text-white">Batch 1: Matangi Rubber (₹14,964)</strong>
+          <p class="text-slate-400">Bid on Day 3 (Dec 3) before 2:30 PM. Allotment finalized Dec 4. Unblocked funds available in account on Dec 4 evening.</p>
+        </div>
+        <div>
+          <strong class="text-white">Batch 2: Encube Ethicals (₹14,454)</strong>
+          <p class="text-slate-400">Use unblocked funds from Matangi to apply for Encube on Dec 5-7. Closes Dec 7 at 5 PM.</p>
+        </div>
+        <div>
+          <strong class="text-white">Batch 3: Integris Medtech (₹14,663)</strong>
+          <p class="text-slate-400">Closes Dec 8. If Monomark or Matangi is unblocked, rotate seamlessly.</p>
+        </div>
+      </div>
+      <div class="text-right pt-2">
+        <button onclick="closePlaybookModal()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-900 bg-[#060910] text-slate-500 py-6 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <span class="font-semibold text-slate-400">IPO Listing Gain Radar</span> &copy; 2026. Tailored strictly for 1-lot retail listing gains.
+      </div>
+      <div class="text-[11px] text-slate-500">
+        Data sources: IPO Watch, Chittorgarh, InvestorGain &bull; Refresh schedule: 10:30, 13:30, 15:30, 16:45 IST
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    let rawIPOData = null;
+    let currentFilterStatus = 'all';
+    let activeModalIPO = null;
+    let countdownInterval = null;
+    const TOTAL_BUDGET = 20000;
+
+    // Load or initialize user application tracker from localStorage
+    function getUserTracker() {
+      try {
+        const stored = localStorage.getItem('ipo_user_tracker');
+        return stored ? JSON.parse(stored) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function setUserTracker(name, status) {
+      try {
+        const tracker = getUserTracker();
+        tracker[name] = status;
+        localStorage.setItem('ipo_user_tracker', JSON.stringify(tracker));
+        renderDashboard();
+      } catch (e) {
+        console.error("Failed to save tracker status", e);
+      }
+    }
+
+    async function fetchIPOData() {
+      const refreshIcon = document.getElementById('refresh-icon');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+      try {
+        const response = await fetch(`./ipo_data.json?t=${Date.now()}`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        rawIPOData = await response.json();
+        
+        document.getElementById('last-updated-text').textContent = `Updated: ${rawIPOData.last_updated_ist || 'Live'}`;
+        renderDashboard();
+      } catch (err) {
+        console.warn('Could not fetch remote ipo_data.json, loading fallback baseline data:', err);
+        // Fallback baseline if file is opened via file:// protocol
+        rawIPOData = {
+          last_updated_ist: "30 Nov 2026, 12:30 PM IST",
+          ipos: [
+            {
+              name: "Matangi Rubber Ltd.",
+              segment: "Mainboard",
+              status: "Open",
+              open_date: "2026-12-01",
+              close_date: "2026-12-03",
+              allotment_date: "2026-12-04",
+              listing_date: "2026-12-08",
+              price_band: "₹163 - ₹172",
+              upper_price: 172.0,
+              lot_size: 87,
+              min_retail_investment: 14964.0,
+              gmp_inr: 28.0,
+              gmp_percent: 16.28,
+              est_1_lot_gain: 2436.0,
+              est_listing_price: 200.0,
+              qib_sub: "Not Open",
+              nii_sub: "Not Open",
+              retail_sub: "Not Open",
+              total_sub: "Not Open",
+              retail_quota: "35%",
+              listing_gain_signal: "MODERATE / WATCH QIB",
+              verdict_reason: "16.28% GMP is moderate; wait for QIB institutional subscription to cross 5x on Day 3 before applying 1 lot."
+            },
+            {
+              name: "Monomark Engineering (India) Ltd.",
+              segment: "Mainboard",
+              status: "Upcoming",
+              open_date: "2026-12-02",
+              close_date: "2026-12-04",
+              allotment_date: "2026-12-07",
+              listing_date: "2026-12-09",
+              price_band: "₹60 - ₹65",
+              upper_price: 65.0,
+              lot_size: 225,
+              min_retail_investment: 14625.0,
+              gmp_inr: 19.0,
+              gmp_percent: 29.23,
+              est_1_lot_gain: 4275.0,
+              est_listing_price: 84.0,
+              qib_sub: "Not Open",
+              nii_sub: "Not Open",
+              retail_sub: "Not Open",
+              total_sub: "Not Open",
+              retail_quota: "35%",
+              listing_gain_signal: "STRONG APPLY",
+              verdict_reason: "High GMP of 29.23% with ₹4,275 expected 1-lot gain and standard 35% retail quota makes this the top listing-gain candidate."
+            },
+            {
+              name: "Encube Ethicals Ltd.",
+              segment: "Mainboard",
+              status: "Upcoming",
+              open_date: "2026-12-03",
+              close_date: "2026-12-07",
+              allotment_date: "2026-12-08",
+              listing_date: "2026-12-10",
+              price_band: "₹625 - ₹657",
+              upper_price: 657.0,
+              lot_size: 22,
+              min_retail_investment: 14454.0,
+              gmp_inr: 162.0,
+              gmp_percent: 24.66,
+              est_1_lot_gain: 3564.0,
+              est_listing_price: 819.0,
+              qib_sub: "Not Open",
+              nii_sub: "Not Open",
+              retail_sub: "Not Open",
+              total_sub: "Not Open",
+              retail_quota: "35%",
+              listing_gain_signal: "STRONG APPLY",
+              verdict_reason: "Strong 24.66% GMP and high profit potential (₹3,564 per lot) with standard 35% retail allocation."
+            },
+            {
+              name: "Integris Medtech Ltd.",
+              segment: "Mainboard",
+              status: "Upcoming",
+              open_date: "2026-12-04",
+              close_date: "2026-12-08",
+              allotment_date: "2026-12-09",
+              listing_date: "2026-12-11",
+              price_band: "₹450 - ₹473",
+              upper_price: 473.0,
+              lot_size: 31,
+              min_retail_investment: 14663.0,
+              gmp_inr: 42.0,
+              gmp_percent: 8.88,
+              est_1_lot_gain: 1302.0,
+              est_listing_price: 515.0,
+              qib_sub: "Not Open",
+              nii_sub: "Not Open",
+              retail_sub: "Not Open",
+              total_sub: "Not Open",
+              retail_quota: "10%",
+              listing_gain_signal: "RISKY / SKIP",
+              verdict_reason: "Sub-10% GMP (8.88%) and tiny 10% retail quota significantly heighten listing-day volatility and allotment risk."
+            }
+          ]
+        };
+        document.getElementById('last-updated-text').textContent = `Baseline Seed Data (Local)`;
+        renderDashboard();
+      } finally {
+        if (refreshIcon) {
+          setTimeout(() => refreshIcon.classList.remove('animate-spin'), 600);
+        }
+      }
+    }
+
+    function setStatusFilter(tab) {
+      currentFilterStatus = tab;
+      document.querySelectorAll('#status-tabs .tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.className = 'tab-btn px-3 py-1 text-xs font-semibold rounded-md bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'tab-btn px-3 py-1 text-xs font-medium text-slate-400 hover:text-white transition';
+        }
+      });
+      renderDashboard();
+    }
+
+    function getSignalBadgeHtml(signal) {
+      const s = (signal || '').toUpperCase();
+      if (s.includes('STRONG')) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span>STRONG APPLY</span>`;
+      } else if (s.includes('MODERATE') || s.includes('WATCH')) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5"></span>WATCH QIB</span>`;
+      } else if (s.includes('RISK') || s.includes('SKIP')) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-400 mr-1.5"></span>RISKY / SKIP</span>`;
+      } else {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1.5"></span>UPCOMING</span>`;
+      }
+    }
+
+    function isClosesToday(closeDateStr) {
+      if (!closeDateStr) return false;
+      const todayISO = new Date().toISOString().split('T')[0];
+      return closeDateStr === todayISO;
+    }
+
+    function startCountdownTimer(nearestCloseDate) {
+      if (countdownInterval) clearInterval(countdownInterval);
+
+      function update() {
+        if (!nearestCloseDate) {
+          document.getElementById('countdown-timer').textContent = "None Pending";
+          document.getElementById('countdown-target').textContent = "No active deadlines";
+          return;
+        }
+
+        // Deadline is 17:00 IST on nearestCloseDate
+        // Parse IST: YYYY-MM-DDTHH:MM:SS+05:30
+        const targetDate = new Date(`${nearestCloseDate}T17:00:00+05:30`);
+        const now = new Date();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+          document.getElementById('countdown-timer').textContent = "CLOSED (5 PM)";
+          document.getElementById('countdown-timer').className = "text-xl font-extrabold text-slate-500 font-mono tracking-tight";
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+        let timeStr = "";
+        if (days > 0) timeStr += `${days}d `;
+        timeStr += `${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+
+        const el = document.getElementById('countdown-timer');
+        el.textContent = timeStr;
+
+        if (days === 0 && hours < 3) {
+          el.className = "text-2xl font-extrabold text-rose-400 font-mono tracking-tight animate-pulse";
+        } else if (days === 0) {
+          el.className = "text-2xl font-extrabold text-amber-400 font-mono tracking-tight";
+        } else {
+          el.className = "text-2xl font-extrabold text-slate-200 font-mono tracking-tight";
+        }
+      }
+
+      update();
+      countdownInterval = setInterval(update, 1000);
+    }
+
+    function renderDashboard() {
+      if (!rawIPOData || !rawIPOData.ipos) return;
+
+      const userTracker = getUserTracker();
+      const budgetFilterOnly = document.getElementById('budget-filter-checkbox').checked;
+      const searchQuery = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const sortCriterion = document.getElementById('sort-select').value;
+
+      // Filter IPOs
+      let filtered = rawIPOData.ipos.filter(ipo => {
+        // Budget & Segment filter
+        if (budgetFilterOnly) {
+          if (ipo.segment !== "Mainboard") return false;
+          if (ipo.min_retail_investment > TOTAL_BUDGET) return false;
+        }
+
+        // Status Tab filter
+        const status = (ipo.status || '').toLowerCase();
+        if (currentFilterStatus === 'open') {
+          if (status !== 'open' && !isClosesToday(ipo.close_date)) return false;
+        } else if (currentFilterStatus === 'upcoming') {
+          if (status !== 'upcoming') return false;
+        } else if (currentFilterStatus === 'closed') {
+          if (status !== 'closed' && status !== 'listed') return false;
+        }
+
+        // Search Filter
+        if (searchQuery) {
+          if (!ipo.name.toLowerCase().includes(searchQuery)) return false;
+        }
+
+        return true;
+      });
+
+      // Sort
+      filtered.sort((a, b) => {
+        if (sortCriterion === 'closing_soonest') {
+          return (a.close_date || '9999').localeCompare(b.close_date || '9999');
+        } else if (sortCriterion === 'gain_desc') {
+          return (b.est_1_lot_gain || 0) - (a.est_1_lot_gain || 0);
+        } else if (sortCriterion === 'gmp_desc') {
+          return (b.gmp_percent || 0) - (a.gmp_percent || 0);
+        } else if (sortCriterion === 'inv_asc') {
+          return (a.min_retail_investment || 0) - (b.min_retail_investment || 0);
+        } else if (sortCriterion === 'name_asc') {
+          return a.name.localeCompare(b.name);
+        }
+        return 0;
+      });
+
+      // Update KPI Bar
+      const budgetMainboards = rawIPOData.ipos.filter(i => i.segment === 'Mainboard' && i.min_retail_investment <= TOTAL_BUDGET);
+      document.getElementById('kpi-active-count').textContent = budgetMainboards.length;
+
+      let topIPO = null;
+      budgetMainboards.forEach(i => {
+        if (!topIPO || (i.est_1_lot_gain || 0) > (topIPO.est_1_lot_gain || 0)) {
+          topIPO = i;
+        }
+      });
+
+      if (topIPO) {
+        document.getElementById('kpi-top-gain').textContent = `+₹${Math.round(topIPO.est_1_lot_gain).toLocaleString('en-IN')}`;
+        document.getElementById('kpi-top-gain-percent').textContent = `(+${topIPO.gmp_percent}%)`;
+        document.getElementById('kpi-top-company').textContent = topIPO.name;
+      }
+
+      // Find nearest closing IPO (for countdown)
+      const nowISO = new Date().toISOString().split('T')[0];
+      const futureOrToday = budgetMainboards
+        .filter(i => (i.close_date || '') >= nowISO)
+        .sort((a, b) => (a.close_date || '').localeCompare(b.close_date || ''));
+
+      if (futureOrToday.length > 0) {
+        const nearest = futureOrToday[0];
+        document.getElementById('countdown-target').textContent = `${nearest.name} (Closes ${nearest.close_date})`;
+        startCountdownTimer(nearest.close_date);
+      } else {
+        startCountdownTimer(null);
+      }
+
+      // Capital Rotation Calculation
+      let lockedAmount = 0;
+      rawIPOData.ipos.forEach(ipo => {
+        const status = userTracker[ipo.name] || 'Watching';
+        if (status === 'Applied') {
+          lockedAmount += (ipo.min_retail_investment || 0);
+        }
+      });
+
+      const freeCapital = Math.max(0, TOTAL_BUDGET - lockedAmount);
+      document.getElementById('cap-locked').textContent = `₹${Math.round(lockedAmount).toLocaleString('en-IN')}`;
+      document.getElementById('cap-free').textContent = `₹${Math.round(freeCapital).toLocaleString('en-IN')}`;
+      const lockedPct = Math.min(100, Math.round((lockedAmount / TOTAL_BUDGET) * 100));
+      document.getElementById('cap-progress-bar').style.width = `${lockedPct}%`;
+
+      // Render Desktop Table & Mobile Cards
+      const tableBody = document.getElementById('desktop-table-body');
+      const cardsGrid = document.getElementById('mobile-cards-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      tableBody.innerHTML = '';
+      cardsGrid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      filtered.forEach(ipo => {
+        const userStatus = userTracker[ipo.name] || 'Watching';
+        const closesToday = isClosesToday(ipo.close_date);
+
+        // Desktop Row
+        const tr = document.createElement('tr');
+        tr.className = `hover:bg-slate-800/40 transition cursor-pointer ${closesToday ? 'bg-amber-950/20' : ''}`;
+        tr.onclick = (e) => {
+          if (e.target.tagName !== 'SELECT') openModal(ipo);
+        };
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-4">
+            <div class="flex items-center space-x-2">
+              <span class="font-bold text-white hover:text-indigo-400 transition">${ipo.name}</span>
+              <span class="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded ${ipo.segment === 'Mainboard' ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">${ipo.segment}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono mt-0.5">${ipo.price_band} &bull; ${ipo.lot_size} sh/lot</div>
+          </td>
+
+          <td class="py-3.5 px-4 font-mono">
+            <div class="flex items-center space-x-1.5">
+              <span class="text-slate-300 font-medium">${ipo.open_date.slice(5)} &rarr; ${ipo.close_date.slice(5)}</span>
+              ${closesToday ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 pulse-badge">CLOSES TODAY 5 PM</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Allot: ${ipo.allotment_date.slice(5)} &bull; List: ${ipo.listing_date.slice(5)}</div>
+          </td>
+
+          <td class="py-3.5 px-4 text-right font-mono">
+            <span class="font-bold text-amber-400">₹${Math.round(ipo.min_retail_investment).toLocaleString('en-IN')}</span>
+            <div class="text-[11px] text-slate-500">@ ₹${ipo.upper_price}</div>
+          </td>
+
+          <td class="py-3.5 px-4 text-right font-mono">
+            <span class="font-bold ${ipo.gmp_inr > 0 ? 'text-emerald-400' : 'text-slate-400'}">+₹${ipo.gmp_inr}</span>
+            <div class="text-[11px] ${ipo.gmp_percent >= 20 ? 'text-emerald-400 font-semibold' : 'text-slate-400'}">(+${ipo.gmp_percent}%)</div>
+          </td>
+
+          <td class="py-3.5 px-4 text-right font-mono">
+            <span class="font-extrabold text-sm text-emerald-400">+₹${Math.round(ipo.est_1_lot_gain).toLocaleString('en-IN')}</span>
+            <div class="text-[11px] text-slate-500">Est: ₹${ipo.est_listing_price}</div>
+          </td>
+
+          <td class="py-3.5 px-4 text-center font-mono text-[11px]">
+            <div class="flex items-center justify-center space-x-1 text-slate-300">
+              <span title="QIB" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-indigo-300">Q: ${ipo.qib_sub || '-'}</span>
+              <span title="NII" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">N: ${ipo.nii_sub || '-'}</span>
+              <span title="Retail" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">R: ${ipo.retail_sub || '-'}</span>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-1">Retail Quota: ${ipo.retail_quota || '35%'}</div>
+          </td>
+
+          <td class="py-3.5 px-4 text-center">
+            ${getSignalBadgeHtml(ipo.listing_gain_signal)}
+          </td>
+
+          <td class="py-3.5 px-4 text-center">
+            <select onchange="setUserTracker('${ipo.name.replace(/'/g, "\\'")}', this.value)" class="bg-slate-900 border border-slate-700/80 rounded px-2 py-1 text-[11px] font-medium text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="Watching" ${userStatus === 'Watching' ? 'selected' : ''}>Watching</option>
+              <option value="Applied" ${userStatus === 'Applied' ? 'selected' : ''}>Applied (Locked)</option>
+              <option value="Allotted" ${userStatus === 'Allotted' ? 'selected' : ''}>Allotted 🎉</option>
+              <option value="Not Allotted" ${userStatus === 'Not Allotted' ? 'selected' : ''}>Unblocked</option>
+            </select>
+          </td>
+
+          <td class="py-3.5 px-3 text-center">
+            <button onclick="openModalByName('${ipo.name.replace(/'/g, "\\'")}')" class="text-indigo-400 hover:text-indigo-300 p-1.5 rounded-lg hover:bg-slate-800/80 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+
+        // Mobile Card
+        const card = document.createElement('div');
+        card.className = `bg-radar-card border ${closesToday ? 'border-amber-500/40 bg-amber-950/10' : 'border-radar-cardborder'} rounded-xl p-4 space-y-3 shadow-sm`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="flex items-center space-x-1.5">
+                <h3 class="font-bold text-white text-sm">${ipo.name}</h3>
+                <span class="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${ipo.segment}</span>
+              </div>
+              <p class="text-xs text-slate-400 font-mono mt-0.5">${ipo.price_band} &bull; ${ipo.lot_size} sh/lot</p>
+            </div>
+            ${getSignalBadgeHtml(ipo.listing_gain_signal)}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80 font-mono text-xs">
+            <div>
+              <span class="text-[10px] text-slate-500 block">1-Lot Capital</span>
+              <span class="font-bold text-amber-400">₹${Math.round(ipo.min_retail_investment).toLocaleString('en-IN')}</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-500 block">Live GMP</span>
+              <span class="font-bold text-emerald-400">+₹${ipo.gmp_inr} (+${ipo.gmp_percent}%)</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-500 block">Est. 1-Lot Gain</span>
+              <span class="font-extrabold text-emerald-400">+₹${Math.round(ipo.est_1_lot_gain).toLocaleString('en-IN')}</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-500 block">Closes At (5 PM)</span>
+              <span class="font-semibold ${closesToday ? 'text-rose-400 animate-pulse' : 'text-slate-300'}">${ipo.close_date}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-1">
+            <div class="flex items-center space-x-1">
+              <span class="text-slate-400 text-[11px]">Status:</span>
+              <select onchange="setUserTracker('${ipo.name.replace(/'/g, "\\'")}', this.value)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] font-medium text-slate-200">
+                <option value="Watching" ${userStatus === 'Watching' ? 'selected' : ''}>Watching</option>
+                <option value="Applied" ${userStatus === 'Applied' ? 'selected' : ''}>Applied</option>
+                <option value="Allotted" ${userStatus === 'Allotted' ? 'selected' : ''}>Allotted</option>
+                <option value="Not Allotted" ${userStatus === 'Not Allotted' ? 'selected' : ''}>Unblocked</option>
+              </select>
+            </div>
+            <button onclick="openModalByName('${ipo.name.replace(/'/g, "\\'")}')" class="text-indigo-400 text-xs font-semibold hover:underline">
+              Full Breakdown &rarr;
+            </button>
+          </div>
+        `;
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    function openModalByName(name) {
+      if (!rawIPOData || !rawIPOData.ipos) return;
+      const ipo = rawIPOData.ipos.find(i => i.name === name);
+      if (ipo) openModal(ipo);
+    }
+
+    function openModal(ipo) {
+      activeModalIPO = ipo;
+      document.getElementById('modal-ipo-name').textContent = ipo.name;
+      document.getElementById('modal-verdict-reason').textContent = `"${ipo.verdict_reason || 'Bidding tailored strictly for 1-lot short-term listing gain.'}"`;
+      document.getElementById('modal-segment-badge').textContent = ipo.segment;
+      document.getElementById('modal-price-band').textContent = ipo.price_band;
+      document.getElementById('modal-lot-size').textContent = `${ipo.lot_size} Shares`;
+      document.getElementById('modal-min-inv').textContent = `₹${Math.round(ipo.min_retail_investment).toLocaleString('en-IN')}`;
+      document.getElementById('modal-retail-quota').textContent = ipo.retail_quota || '35%';
+      document.getElementById('modal-gmp').textContent = `+₹${ipo.gmp_inr} (${ipo.gmp_percent}%)`;
+      document.getElementById('modal-est-gain').textContent = `+₹${Math.round(ipo.est_1_lot_gain).toLocaleString('en-IN')}`;
+      
+      document.getElementById('modal-open-date').textContent = ipo.open_date;
+      document.getElementById('modal-close-date').textContent = ipo.close_date;
+      document.getElementById('modal-allotment-date').textContent = ipo.allotment_date;
+      document.getElementById('modal-listing-date').textContent = ipo.listing_date;
+
+      document.getElementById('modal-qib').textContent = ipo.qib_sub || 'Not Open';
+      document.getElementById('modal-nii').textContent = ipo.nii_sub || 'Not Open';
+      document.getElementById('modal-retail').textContent = ipo.retail_sub || 'Not Open';
+      document.getElementById('modal-total').textContent = ipo.total_sub || 'Not Open';
+
+      const userTracker = getUserTracker();
+      document.getElementById('modal-user-status').value = userTracker[ipo.name] || 'Watching';
+
+      // Signal Badge
+      const sigBadge = document.getElementById('modal-signal-badge');
+      sigBadge.outerHTML = getSignalBadgeHtml(ipo.listing_gain_signal);
+
+      document.getElementById('ipo-detail-modal').classList.remove('hidden');
+    }
+
+    function updateModalStatus(newStatus) {
+      if (activeModalIPO) {
+        setUserTracker(activeModalIPO.name, newStatus);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('ipo-detail-modal').classList.add('hidden');
+      activeModalIPO = null;
+    }
+
+    function openRulebookModal() {
+      document.getElementById('playbook-modal').classList.remove('hidden');
+    }
+
+    function closePlaybookModal() {
+      document.getElementById('playbook-modal').classList.add('hidden');
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchIPOData();
+    });
+  </script>
+</body>
+</html>
