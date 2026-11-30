@@ -1,5 +1,5 @@
 {
-  "last_updated_ist": "30 Nov 2026, 05:42 PM IST",
+  "last_updated_ist": "30 Nov 2026, 10:41 PM IST",
   "ipos": [
     {
       "name": "Matangi Rubber",
@@ -23,7 +23,7 @@
       "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "MODERATE / WATCH QIB",
-      "verdict_reason": "GMP hovers around 16% with a 35% retail quota, so wait for Day 3 QIB confirmation before bidding."
+      "verdict_reason": "GMP sits between 12% and 20%; wait for Day 3 QIB confirmation before bidding 1 lot."
     },
     {
       "name": "Monomark Engineering",
@@ -47,7 +47,7 @@
       "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Robust GMP over 26% combined with a healthy 35% retail allocation makes this a strong candidate for 1 lot."
+      "verdict_reason": "GMP exceeds 20% with healthy retail allocation and strong upside potential for a 1-lot bidder."
     },
     {
       "name": "Encube Ethicals",
@@ -61,17 +61,17 @@
       "upper_price": 657.0,
       "lot_size": 22,
       "min_retail_investment": 14454.0,
-      "gmp_inr": 170.0,
-      "gmp_percent": 25.88,
-      "est_1_lot_gain": 3740.0,
-      "est_listing_price": 827.0,
+      "gmp_inr": 166.0,
+      "gmp_percent": 25.27,
+      "est_1_lot_gain": 3652.0,
+      "est_listing_price": 823.0,
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
       "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Attractive GMP near 26% and a 35% retail quota support a strong listing-gain application for one lot."
+      "verdict_reason": "Robust GMP above 25% combined with standard 35% retail quota makes this an attractive 1-lot application."
     },
     {
       "name": "Integris Medtech",
@@ -85,17 +85,17 @@
       "upper_price": 473.0,
       "lot_size": 31,
       "min_retail_investment": 14663.0,
-      "gmp_inr": 60.0,
-      "gmp_percent": 12.68,
-      "est_1_lot_gain": 1860.0,
-      "est_listing_price": 533.0,
+      "gmp_inr": 49.0,
+      "gmp_percent": 10.36,
+      "est_1_lot_gain": 1519.0,
+      "est_listing_price": 522.0,
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
       "total_sub": "Not Open",
       "retail_quota": "10%",
-      "listing_gain_signal": "MODERATE / WATCH QIB",
-      "verdict_reason": "Low GMP of roughly 12.7% coupled with a tiny 10% retail quota makes this issue risky for retail listing gains."
+      "listing_gain_signal": "RISKY / SKIP",
+      "verdict_reason": "Low GMP percentage under 12% and a tiny 10% retail quota make a 1-lot retail bid risky."
     }
   ]
 }
