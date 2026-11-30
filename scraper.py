@@ -261,13 +261,13 @@ def send_telegram_notification(data: IPODashboardData):
 
         ist_tz = timezone(timedelta(hours=5, minutes=30))
         today_ist = datetime.now(ist_tz).date()
-        max_date = today_ist + timedelta(days=7)
+        max_date = today_ist + timedelta(days=14)
 
         qualifying = []
         for ipo in data.ipos:
             if ipo.segment.lower() != "mainboard":
                 continue
-            if (ipo.min_retail_investment or 0) > 20000:
+            if (ipo.min_retail_investment or 0) > 20000 or (ipo.min_retail_investment or 0) <= 0:
                 continue
             if ipo.status.lower() not in ["open", "upcoming"]:
                 continue
