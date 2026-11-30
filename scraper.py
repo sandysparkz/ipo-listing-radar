@@ -196,9 +196,9 @@ def run_gemini_extraction(corpus: str) -> Optional[IPODashboardData]:
             temperature=0.1,
         )
 
-        # 3-Attempt retry loop with backoff and automatic model fallback on 503 / 429
-        models_to_try = ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-2.5-flash"]
-        retry_delays = [10, 20, 0]
+        # 3-Attempt retry loop with backoff (10s, 20s) and fallback to production flash models
+        models_to_try = ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+        retry_delays = [10, 20, 10, 0]
         max_retries = len(models_to_try)
 
         for attempt in range(1, max_retries + 1):
@@ -231,7 +231,7 @@ def run_gemini_extraction(corpus: str) -> Optional[IPODashboardData]:
 
             except Exception as e:
                 err_msg = str(e)
-                logger.warning("Attempt %d/%d failed with error: %s", attempt, max_retries, err_msg)
+                logger.warning("Attempt %d/%d failed with error on %s: %s", attempt, max_retries, current_model, err_msg)
                 if attempt < max_retries:
                     delay = retry_delays[attempt - 1]
                     logger.info("Waiting %d seconds before retry (handling temporary 503 / 429 spike)...", delay)
