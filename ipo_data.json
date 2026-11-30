@@ -1,5 +1,5 @@
 {
-  "last_updated_ist": "30 Nov 2026, 05:33 PM IST",
+  "last_updated_ist": "30 Nov 2026, 05:42 PM IST",
   "ipos": [
     {
       "name": "Matangi Rubber",
@@ -23,7 +23,7 @@
       "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "MODERATE / WATCH QIB",
-      "verdict_reason": "GMP of 16.3% is in the moderate zone, so wait for Day 3 QIB confirmation before bidding."
+      "verdict_reason": "GMP hovers around 16% with a 35% retail quota, so wait for Day 3 QIB confirmation before bidding."
     },
     {
       "name": "Monomark Engineering",
@@ -47,31 +47,7 @@
       "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Strong GMP of 26.2% paired with a healthy 35% retail allocation makes this a solid 1-lot opportunity."
-    },
-    {
-      "name": "Swara Baby Products",
-      "segment": "Mainboard",
-      "status": "Upcoming",
-      "open_date": "2026-12-02",
-      "close_date": "2026-12-04",
-      "allotment_date": "2026-12-07",
-      "listing_date": "2026-12-09",
-      "price_band": "₹105.00 - ₹111.00",
-      "upper_price": 111.0,
-      "lot_size": 135,
-      "min_retail_investment": 14985.0,
-      "gmp_inr": 1.5,
-      "gmp_percent": 1.35,
-      "est_1_lot_gain": 202.5,
-      "est_listing_price": 112.5,
-      "qib_sub": "Not Open",
-      "nii_sub": "Not Open",
-      "retail_sub": "Not Open",
-      "total_sub": "Not Open",
-      "retail_quota": "35%",
-      "listing_gain_signal": "RISKY / SKIP",
-      "verdict_reason": "Very weak GMP of 1.4% offers negligible listing gain potential and fails the minimum threshold."
+      "verdict_reason": "Robust GMP over 26% combined with a healthy 35% retail allocation makes this a strong candidate for 1 lot."
     },
     {
       "name": "Encube Ethicals",
@@ -95,7 +71,7 @@
       "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Robust GMP of nearly 26% and a standard 35% retail quota present an attractive setup for listing gains."
+      "verdict_reason": "Attractive GMP near 26% and a 35% retail quota support a strong listing-gain application for one lot."
     },
     {
       "name": "Integris Medtech",
@@ -119,31 +95,7 @@
       "total_sub": "Not Open",
       "retail_quota": "10%",
       "listing_gain_signal": "MODERATE / WATCH QIB",
-      "verdict_reason": "A meager 10% retail quota combined with a marginal 12.7% GMP makes 1-lot retail allotment highly improbable and risky."
-    },
-    {
-      "name": "Tmc Transformers",
-      "segment": "Mainboard",
-      "status": "Upcoming",
-      "open_date": "2026-12-04",
-      "close_date": "2026-12-08",
-      "allotment_date": "2026-12-09",
-      "listing_date": "2026-12-11",
-      "price_band": "TBA",
-      "upper_price": 0.0,
-      "lot_size": 0,
-      "min_retail_investment": 0.0,
-      "gmp_inr": 0.0,
-      "gmp_percent": 0.0,
-      "est_1_lot_gain": 0.0,
-      "est_listing_price": 0.0,
-      "qib_sub": "Not Open",
-      "nii_sub": "Not Open",
-      "retail_sub": "Not Open",
-      "total_sub": "Not Open",
-      "retail_quota": "TBA",
-      "listing_gain_signal": "UPCOMING",
-      "verdict_reason": "Issue details and price band are yet to be announced; keep on watchlist for upcoming updates."
+      "verdict_reason": "Low GMP of roughly 12.7% coupled with a tiny 10% retail quota makes this issue risky for retail listing gains."
     }
   ]
 }
