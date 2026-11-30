@@ -165,7 +165,7 @@ def run_gemini_extraction(corpus: str) -> Optional[IPODashboardData]:
         from google import genai
         from google.genai import types
 
-        client = genai.Client(http_options=types.HttpOptions(timeout=45.0))
+        client = genai.Client(http_options=types.HttpOptions(timeout=60000))
         prompt = (
             "You are an expert Indian stock market IPO analyst specializing in retail Mainboard IPO listing gains.\n"
             "Analyze the scraped web pages below from IPO Watch, Chittorgarh, and InvestorGain.\n\n"
