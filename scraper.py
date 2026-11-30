@@ -1,5 +1,7 @@
 import os
 import sys
+import re
+import time
 import json
 import logging
 from datetime import datetime, timezone, timedelta
@@ -120,6 +122,10 @@ def fetch_and_clean_url(url: str, session: requests.Session) -> str:
             lines.append(cleaned_line)
 
     cleaned_text = "\n".join(lines)
+    # Cap cleaned text to first 3500 chars to optimize Gemini tokens and avoid high-demand 503 timeouts
+    if len(cleaned_text) > 3500:
+        cleaned_text = cleaned_text[:3500]
+
     logger.info("Cleaned %s -> %d chars", url, len(cleaned_text))
     return cleaned_text
 
@@ -184,115 +190,147 @@ def run_gemini_extraction(corpus: str) -> Optional[IPODashboardData]:
             f"{corpus}"
         )
 
-        logger.info("Sending %d chars to Gemini 3.8 Flash for structured extraction...", len(corpus))
         config = types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=IPODashboardData,
             temperature=0.1,
-            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         )
 
-        response = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=prompt,
-            config=config,
-        )
+        # 3-Attempt retry loop with backoff and automatic model fallback on 503 / 429
+        models_to_try = ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-2.5-flash"]
+        retry_delays = [10, 20, 0]
+        max_retries = len(models_to_try)
 
-        raw_json = response.text.strip()
-        data_dict = json.loads(raw_json)
-        dashboard_data = IPODashboardData.model_validate(data_dict)
-        dashboard_data.last_updated_ist = get_current_ist_timestamp()
-        dashboard_data.ipos = recalculate_math_and_signals(dashboard_data.ipos)
-        return dashboard_data
+        for attempt in range(1, max_retries + 1):
+            current_model = models_to_try[attempt - 1]
+            try:
+                logger.info(
+                    "Attempt %d/%d: Sending %d chars to %s for structured extraction...",
+                    attempt,
+                    max_retries,
+                    len(corpus),
+                    current_model,
+                )
+                response = client.models.generate_content(
+                    model=current_model,
+                    contents=prompt,
+                    config=config,
+                )
+
+                raw_json = response.text.strip()
+                if raw_json.startswith("```"):
+                    raw_json = re.sub(r"^```(?:json)?\s*", "", raw_json)
+                    raw_json = re.sub(r"\s*```$", "", raw_json)
+
+                data_dict = json.loads(raw_json)
+                dashboard_data = IPODashboardData.model_validate(data_dict)
+                dashboard_data.last_updated_ist = get_current_ist_timestamp()
+                dashboard_data.ipos = recalculate_math_and_signals(dashboard_data.ipos)
+                logger.info("Extraction succeeded on attempt %d with %s!", attempt, current_model)
+                return dashboard_data
+
+            except Exception as e:
+                err_msg = str(e)
+                logger.warning("Attempt %d/%d failed with error: %s", attempt, max_retries, err_msg)
+                if attempt < max_retries:
+                    delay = retry_delays[attempt - 1]
+                    logger.info("Waiting %d seconds before retry (handling temporary 503 / 429 spike)...", delay)
+                    time.sleep(delay)
+                else:
+                    logger.error("All %d extraction attempts exhausted. Last error: %s", max_retries, err_msg)
+                    return None
+
     except Exception as e:
-        logger.error("Error during Gemini structured extraction: %s", e)
+        logger.error("Fatal error during Gemini structured extraction: %s", e)
         return None
 
 def send_telegram_notification(data: IPODashboardData):
-    token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
-
-    if not token or not chat_id:
-        logger.info("TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not configured. Skipping Telegram notification.")
-        return
-
-    ist_tz = timezone(timedelta(hours=5, minutes=30))
-    today_ist = datetime.now(ist_tz).date()
-    max_date = today_ist + timedelta(days=7)
-
-    qualifying = []
-    for ipo in data.ipos:
-        if ipo.segment.lower() != "mainboard":
-            continue
-        if ipo.min_retail_investment > 20000:
-            continue
-        if ipo.status.lower() not in ["open", "upcoming"]:
-            continue
-
-        try:
-            close_dt = datetime.strptime(ipo.close_date, "%Y-%m-%d").date()
-            if close_dt < today_ist:
-                continue
-            if close_dt > max_date and ipo.status.lower() != "open":
-                continue
-        except Exception:
-            pass
-
-        qualifying.append(ipo)
-
-    if not qualifying:
-        logger.info("No qualifying Mainboard IPOs found within budget for Telegram alert.")
-        return
-
-    lines = [
-        "<b>🚀 IPO Listing Gain Radar Update</b>",
-        f"📅 <i>{data.last_updated_ist}</i>",
-        '🔗 <a href="https://sandysparkz.github.io/ipo-listing-radar/">View Live Radar Dashboard</a>\n',
-    ]
-
-    for ipo in qualifying:
-        closes_today = False
-        try:
-            close_dt = datetime.strptime(ipo.close_date, "%Y-%m-%d").date()
-            closes_today = (close_dt == today_ist)
-        except Exception:
-            pass
-
-        lines.append("━━━━━━━━━━━━━━━━━━━━")
-        lines.append(f"<b>{ipo.name}</b> [{ipo.segment}]")
-        if closes_today:
-            lines.append("🚨 <b>CLOSES TODAY AT 5:00 PM IST</b>")
-
-        lines.append(f"💰 1-Lot Cost: ₹{round(ipo.min_retail_investment):,} ({ipo.lot_size} sh @ ₹{ipo.upper_price})")
-        lines.append(f"📈 Live GMP: +₹{ipo.gmp_inr} (+{ipo.gmp_percent}%)")
-        lines.append(f"🎯 Est. 1-Lot Gain: <b>+₹{round(ipo.est_1_lot_gain):,}</b>")
-        lines.append(f"📊 Sub: Q: {ipo.qib_sub or '-'} | N: {ipo.nii_sub or '-'} | R: {ipo.retail_sub or '-'}")
-
-        signal = ipo.listing_gain_signal.upper()
-        if "STRONG" in signal:
-            sig_badge = "🟢 <b>STRONG APPLY</b>"
-        elif "WATCH" in signal or "MODERATE" in signal:
-            sig_badge = "🟡 <b>WATCH QIB</b>"
-        elif "RISK" in signal or "SKIP" in signal:
-            sig_badge = "🔴 <b>RISKY / SKIP</b>"
-        else:
-            sig_badge = "⚪ <b>UPCOMING</b>"
-
-        lines.append(f"🚦 Signal: {sig_badge}")
-        lines.append(f"🗓 Closes: {ipo.close_date} (5:00 PM Cut-Off)")
-
-    lines.append("\n<i>Automated alert via Personal Listing Gain Radar</i>")
-    message_text = "\n".join(lines)
-
-    telegram_url = f"https://api.telegram.org/bot{token}/sendMessage"
-    payload = {
-        "chat_id": chat_id,
-        "text": message_text,
-        "parse_mode": "HTML",
-        "disable_web_page_preview": True,
-    }
-
     try:
+        token = os.environ.get("TELEGRAM_BOT_TOKEN")
+        chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+
+        if not token or not chat_id:
+            logger.info("TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not configured. Skipping Telegram notification.")
+            return
+
+        ist_tz = timezone(timedelta(hours=5, minutes=30))
+        today_ist = datetime.now(ist_tz).date()
+        max_date = today_ist + timedelta(days=7)
+
+        qualifying = []
+        for ipo in data.ipos:
+            if ipo.segment.lower() != "mainboard":
+                continue
+            if (ipo.min_retail_investment or 0) > 20000:
+                continue
+            if ipo.status.lower() not in ["open", "upcoming"]:
+                continue
+
+            try:
+                close_dt = datetime.strptime(ipo.close_date, "%Y-%m-%d").date()
+                if close_dt < today_ist:
+                    continue
+                if close_dt > max_date and ipo.status.lower() != "open":
+                    continue
+            except Exception:
+                pass
+
+            qualifying.append(ipo)
+
+        if not qualifying:
+            logger.info("No qualifying Mainboard IPOs found within budget for Telegram alert.")
+            return
+
+        lines = [
+            "<b>🚀 IPO Listing Gain Radar Update</b>",
+            f"📅 <i>{data.last_updated_ist}</i>",
+            '🔗 <a href="https://sandysparkz.github.io/ipo-listing-radar/">View Live Radar Dashboard</a>\n',
+        ]
+
+        for ipo in qualifying:
+            closes_today = False
+            try:
+                close_dt = datetime.strptime(ipo.close_date, "%Y-%m-%d").date()
+                closes_today = (close_dt == today_ist)
+            except Exception:
+                pass
+
+            lines.append("━━━━━━━━━━━━━━━━━━━━")
+            lines.append(f"<b>{ipo.name}</b> [{ipo.segment}]")
+            if closes_today:
+                lines.append("🚨 <b>CLOSES TODAY AT 5:00 PM IST</b>")
+
+            min_inv = round(ipo.min_retail_investment or 0)
+            est_gain = round(ipo.est_1_lot_gain or 0)
+            lines.append(f"💰 1-Lot Cost: ₹{min_inv:,} ({ipo.lot_size} sh @ ₹{ipo.upper_price})")
+            lines.append(f"📈 Live GMP: +₹{ipo.gmp_inr} (+{ipo.gmp_percent}%)")
+            lines.append(f"🎯 Est. 1-Lot Gain: <b>+₹{est_gain:,}</b>")
+            lines.append(f"📊 Sub: Q: {ipo.qib_sub or '-'} | N: {ipo.nii_sub or '-'} | R: {ipo.retail_sub or '-'}")
+
+            signal = (ipo.listing_gain_signal or '').upper()
+            if "STRONG" in signal:
+                sig_badge = "🟢 <b>STRONG APPLY</b>"
+            elif "WATCH" in signal or "MODERATE" in signal:
+                sig_badge = "🟡 <b>WATCH QIB</b>"
+            elif "RISK" in signal or "SKIP" in signal:
+                sig_badge = "🔴 <b>RISKY / SKIP</b>"
+            else:
+                sig_badge = "⚪ <b>UPCOMING</b>"
+
+            lines.append(f"🚦 Signal: {sig_badge}")
+            lines.append(f"🗓 Closes: {ipo.close_date} (5:00 PM Cut-Off)")
+
+        lines.append("\n<i>Automated alert via Personal Listing Gain Radar</i>")
+        message_text = "\n".join(lines)
+
+        telegram_url = f"https://api.telegram.org/bot{token}/sendMessage"
+        payload = {
+            "chat_id": chat_id,
+            "text": message_text,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+
         resp = requests.post(telegram_url, json=payload, timeout=15)
         if resp.status_code == 200:
             logger.info("Telegram notification dispatched successfully to chat %s.", chat_id)
