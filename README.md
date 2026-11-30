@@ -84,13 +84,14 @@ git remote add origin https://github.com/<your-username>/<repo-name>.git
 git push -u origin main
 ```
 
-### 2. Configure Gemini API Key Secret
+### 2. Configure GitHub Secrets
 1. Obtain a free Gemini API key from [Google AI Studio](https://aistudio.google.com/).
-2. In your GitHub repository, navigate to **Settings** -> **Secrets and variables** -> **Actions**.
-3. Click **New repository secret**.
-4. Name: `GEMINI_API_KEY`
-5. Value: `<your-gemini-api-key>`
-6. Click **Add secret**.
+2. (Optional) Create a Telegram Bot via `@BotFather` and retrieve your chat ID via `@userinfobot` to receive automated listing-gain alerts on your phone.
+3. In your GitHub repository, navigate to **Settings** -> **Secrets and variables** -> **Actions**.
+4. Click **New repository secret** and add:
+   - `GEMINI_API_KEY`: `<your-gemini-api-key>` (Required for AI data extraction)
+   - `TELEGRAM_BOT_TOKEN`: `<your-telegram-bot-token>` (Optional, for instant mobile alerts)
+   - `TELEGRAM_CHAT_ID`: `<your-telegram-chat-id>` (Optional, for instant mobile alerts)
 
 ### 3. Enable GitHub Pages
 1. In your GitHub repository, navigate to **Settings** -> **Pages**.
