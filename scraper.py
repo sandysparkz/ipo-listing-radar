@@ -165,7 +165,7 @@ def run_gemini_extraction(corpus: str) -> Optional[IPODashboardData]:
         from google import genai
         from google.genai import types
 
-        client = genai.Client()
+        client = genai.Client(http_options=types.HttpOptions(timeout=45.0))
         prompt = (
             "You are an expert Indian stock market IPO analyst specializing in retail Mainboard IPO listing gains.\n"
             "Analyze the scraped web pages below from IPO Watch, Chittorgarh, and InvestorGain.\n\n"
@@ -193,15 +193,15 @@ def run_gemini_extraction(corpus: str) -> Optional[IPODashboardData]:
         config = types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=IPODashboardData,
-            temperature=0.1,
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             thinking_config=types.ThinkingConfig(thinking_level="low"),
         )
 
-        # 4-Attempt retry loop with backoff and fallback across production Gemini models
+        # 4-Attempt retry loop with backoff and fast model fallback
         models_to_try = [
             "gemini-3.8-flash",
-            "gemini-3.6-flash",
             "gemini-3.5-flash-lite",
+            "gemini-3.6-flash",
             "gemini-3.8-flash",
         ]
         retry_delays = [10, 15, 20, 0]
