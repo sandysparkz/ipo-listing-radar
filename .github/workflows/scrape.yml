@@ -1,19 +1,14 @@
 name: Scrape Live IPO Data
 
 on:
-  schedule:
-    # 10:30 AM IST (05:00 UTC) Mon-Fri
-    - cron: '0 5 * * 1-5'
-    # 1:30 PM IST (08:00 UTC) Mon-Fri
-    - cron: '0 8 * * 1-5'
-    # 3:30 PM IST (10:00 UTC) Mon-Fri
-    - cron: '0 10 * * 1-5'
-    # 4:45 PM IST (11:15 UTC) Mon-Fri (15 mins before 5 PM UPI deadline)
-    - cron: '15 11 * * 1-5'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: scrape-live-ipo-data
+  cancel-in-progress: false
 
 jobs:
   scrape-and-update:
