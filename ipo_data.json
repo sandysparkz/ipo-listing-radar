@@ -1,5 +1,5 @@
 {
-  "last_updated_ist": "01 Dec 2026, 04:46 AM IST",
+  "last_updated_ist": "01 Dec 2026, 05:33 AM IST",
   "ipos": [
     {
       "name": "Matangi Rubber",
@@ -20,10 +20,10 @@
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
-      "total_sub": "0x",
+      "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "MODERATE / WATCH QIB",
-      "verdict_reason": "GMP hovers near 19.8% with a 35% retail quota; wait for Day 3 QIB confirmation before bidding."
+      "verdict_reason": "GMP is near 20% with healthy retail allocation, but wait for Day 3 QIB confirmation before bidding 1 lot."
     },
     {
       "name": "Monomark Engineering",
@@ -44,10 +44,10 @@
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
-      "total_sub": "0x",
+      "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Strong GMP above 26% and a healthy 35% retail allocation make this a compelling candidate for 1 lot."
+      "verdict_reason": "Robust GMP over 26% and standard 35% retail quota make this a compelling 1-lot listing-gain opportunity."
     },
     {
       "name": "Encube Ethicals",
@@ -68,10 +68,10 @@
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
-      "total_sub": "0x",
+      "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Robust GMP over 25% backed by a standard 35% retail reservation offers strong upside potential for a single lot."
+      "verdict_reason": "Strong GMP exceeding 25% with standard retail quota provides a solid 1-lot listing-gain potential."
     },
     {
       "name": "Integris Medtech",
@@ -92,10 +92,10 @@
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
-      "total_sub": "0x",
+      "total_sub": "Not Open",
       "retail_quota": "10%",
       "listing_gain_signal": "RISKY / SKIP",
-      "verdict_reason": "Sub-10% GMP and a meager 10% retail quota make the risk-reward unfavorable for a 1-lot listing bidder."
+      "verdict_reason": "Low GMP under 12% combined with a restrictive 10% retail quota makes this risky for a 1-lot bidder."
     }
   ]
 }
