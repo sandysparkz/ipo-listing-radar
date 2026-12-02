@@ -89,6 +89,29 @@ def fetch_with_playwright(url: str) -> Optional[str]:
         logger.error("Playwright fetch failed for %s: %s", url, e)
         return None
 
+def extract_relevant_text(cleaned_text: str, max_chars: int = 5000) -> str:
+    if len(cleaned_text) <= max_chars:
+        return cleaned_text
+
+    head_limit = 3000
+    parts = [cleaned_text[:head_limit]]
+    used_ranges = [(0, head_limit)]
+    markers = ("Day-wise GMP Trend", "Subscription Status", "IPO Subscription Details", "Live Subscription")
+
+    for marker in markers:
+        pos = cleaned_text.find(marker, head_limit - 200)
+        if pos == -1:
+            continue
+        start = max(head_limit, pos)
+        end = min(len(cleaned_text), start + 1400)
+        if any(s <= start < e for s, e in used_ranges):
+            continue
+        used_ranges.append((start, end))
+        parts.append(cleaned_text[start:end])
+
+    combined = "\n...\n".join(parts)
+    return combined[:max_chars]
+
 def fetch_and_clean_url(url: str, session: requests.Session) -> str:
     html = ""
     try:
@@ -121,10 +144,7 @@ def fetch_and_clean_url(url: str, session: requests.Session) -> str:
         if len(cleaned_line) > 1 and not cleaned_line.startswith(("http://", "https://")):
             lines.append(cleaned_line)
 
-    cleaned_text = "\n".join(lines)
-    # Cap cleaned text to first 3500 chars to optimize Gemini tokens and avoid high-demand 503 timeouts
-    if len(cleaned_text) > 3500:
-        cleaned_text = cleaned_text[:3500]
+    cleaned_text = extract_relevant_text("\n".join(lines), max_chars=5000)
 
     logger.info("Cleaned %s -> %d chars", url, len(cleaned_text))
     return cleaned_text
@@ -134,9 +154,30 @@ def get_current_ist_timestamp() -> str:
     now = datetime.now(ist_tz)
     return now.strftime("%d %b %Y, %I:%M %p IST")
 
+def parse_iso_date(date_str: str):
+    try:
+        return datetime.strptime((date_str or "").strip(), "%Y-%m-%d").date()
+    except Exception:
+        return None
+
 def recalculate_math_and_signals(ipos: List[IPORecord]) -> List[IPORecord]:
+    ist_tz = timezone(timedelta(hours=5, minutes=30))
+    today_ist = datetime.now(ist_tz).date()
     validated = []
     for item in ipos:
+        open_dt = parse_iso_date(item.open_date)
+        close_dt = parse_iso_date(item.close_date)
+        listing_dt = parse_iso_date(item.listing_date)
+        if open_dt and close_dt:
+            if today_ist < open_dt:
+                item.status = "Upcoming"
+            elif open_dt <= today_ist <= close_dt:
+                item.status = "Open"
+            elif listing_dt and today_ist >= listing_dt:
+                item.status = "Listed"
+            else:
+                item.status = "Closed"
+
         if item.upper_price > 0 and item.lot_size > 0:
             item.min_retail_investment = round(item.upper_price * item.lot_size, 2)
             item.gmp_percent = round((item.gmp_inr / item.upper_price) * 100.0, 2)
@@ -165,27 +206,34 @@ def run_gemini_extraction(corpus: str) -> Optional[IPODashboardData]:
         from google import genai
         from google.genai import types
 
+        ist_tz = timezone(timedelta(hours=5, minutes=30))
+        today_ist_str = datetime.now(ist_tz).strftime("%Y-%m-%d (%d %b %Y)")
+
         client = genai.Client(http_options=types.HttpOptions(timeout=60000))
         prompt = (
             "You are an expert Indian stock market IPO analyst specializing in retail Mainboard IPO listing gains.\n"
+            f"Today's Date (IST): {today_ist_str}\n"
             "Analyze the scraped web pages below from IPO Watch, Chittorgarh, and InvestorGain.\n\n"
             "Instructions:\n"
             "1. Extract all active, upcoming, and recently closed Mainboard IPOs (e.g. Matangi Rubber, Monomark Engineering, "
             "Encube Ethicals, Integris Medtech, and any other Mainboard IPOs found in the discovery pages).\n"
             "2. Note: Flag or segment SME IPOs as 'SME' and Mainboard IPOs as 'Mainboard'. Our focus is Mainboard issues.\n"
-            "3. Cross-verify conflicting figures across sources (IPO Watch vs Chittorgarh vs InvestorGain). Use the latest GMP and official price band.\n"
-            "4. Calculate exact figures:\n"
+            "3. Determine 'status' strictly against Today's Date (IST): 'Open' if open_date <= Today <= close_date, "
+            "'Upcoming' if Today < open_date, 'Closed' if close_date < Today < listing_date, 'Listed' if Today >= listing_date.\n"
+            "4. Cross-verify conflicting figures across sources (IPO Watch vs Chittorgarh vs InvestorGain). Use the latest GMP, "
+            "official price band, and live QIB/NII/Retail/Total subscription multiples from the Subscription Status tables.\n"
+            "5. Calculate exact figures:\n"
             "   - upper_price: top end of price band\n"
             "   - min_retail_investment: upper_price * lot_size\n"
             "   - gmp_percent: (gmp_inr / upper_price) * 100\n"
             "   - est_1_lot_gain: gmp_inr * lot_size\n"
             "   - est_listing_price: upper_price + gmp_inr\n"
-            "5. Assign listing_gain_signal strictly for a retail investor bidding 1 lot (budget ₹14,000-₹20,000):\n"
+            "6. Assign listing_gain_signal strictly for a retail investor bidding 1 lot (budget ₹14,000-₹20,000):\n"
             "   - 'STRONG APPLY': GMP >= 20% with healthy retail allocation (>=35%) or strong QIB demand (>5x).\n"
             "   - 'MODERATE / WATCH QIB': GMP between 12% and 20%; advise waiting for Day 3 QIB confirmation.\n"
             "   - 'RISKY / SKIP': GMP < 12%, low/negative premium, or high risk / tiny 10% retail quota.\n"
             "   - 'UPCOMING': Issue opens in the future, early GMP or TBA.\n"
-            "6. Provide a razor-sharp, 1-sentence verdict_reason explaining the decision for a 1-lot listing-gain bidder.\n\n"
+            "7. Provide a razor-sharp, 1-sentence verdict_reason explaining the decision for a 1-lot listing-gain bidder.\n\n"
             "Scraped Content Data:\n"
             f"{corpus}"
         )
