@@ -667,10 +667,14 @@
       }
     }
 
+    function getTodayIST() {
+      const nowUTC = Date.now();
+      return new Date(nowUTC + (5.5 * 60 * 60 * 1000)).toISOString().split('T')[0];
+    }
+
     function isClosesToday(closeDateStr) {
       if (!closeDateStr) return false;
-      const todayISO = new Date().toISOString().split('T')[0];
-      return closeDateStr === todayISO;
+      return closeDateStr === getTodayIST();
     }
 
     function formatDMY(dateStr) {
@@ -789,7 +793,10 @@
       });
 
       // Update KPI Bar
-      const budgetMainboards = rawIPOData.ipos.filter(i => i.segment === 'Mainboard' && i.min_retail_investment <= TOTAL_BUDGET);
+      const budgetMainboards = rawIPOData.ipos.filter(i => {
+        const st = (i.status || '').toLowerCase();
+        return i.segment === 'Mainboard' && i.min_retail_investment > 0 && i.min_retail_investment <= TOTAL_BUDGET && (st === 'open' || st === 'upcoming');
+      });
       document.getElementById('kpi-active-count').textContent = budgetMainboards.length;
 
       let topIPO = null;
@@ -806,7 +813,7 @@
       }
 
       // Find nearest closing IPO (for countdown)
-      const nowISO = new Date().toISOString().split('T')[0];
+      const nowISO = getTodayIST();
       const futureOrToday = budgetMainboards
         .filter(i => (i.close_date || '') >= nowISO)
         .sort((a, b) => (a.close_date || '').localeCompare(b.close_date || ''));
