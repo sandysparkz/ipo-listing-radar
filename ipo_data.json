@@ -1,5 +1,5 @@
 {
-  "last_updated_ist": "02 Dec 2026, 10:29 AM IST",
+  "last_updated_ist": "02 Dec 2026, 10:32 AM IST",
   "ipos": [
     {
       "name": "Matangi Rubber",
@@ -9,7 +9,7 @@
       "close_date": "2026-12-03",
       "allotment_date": "2026-12-04",
       "listing_date": "2026-12-08",
-      "price_band": "₹163 - ₹172",
+      "price_band": "₹163.00 - ₹172.00",
       "upper_price": 172.0,
       "lot_size": 87,
       "min_retail_investment": 14964.0,
@@ -17,13 +17,13 @@
       "gmp_percent": 19.77,
       "est_1_lot_gain": 2958.0,
       "est_listing_price": 206.0,
-      "qib_sub": "11.75x",
+      "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
       "total_sub": "11.28x",
       "retail_quota": "35%",
       "listing_gain_signal": "MODERATE / WATCH QIB",
-      "verdict_reason": "With a 19.77% GMP and solid subscription demand, it is a decent candidate for listing gains though near the 20% threshold."
+      "verdict_reason": "GMP is hovering near 20% with healthy subscription, making it a moderate candidate to watch QIB figures before final bidding."
     },
     {
       "name": "Monomark Engineering",
@@ -33,7 +33,7 @@
       "close_date": "2026-12-04",
       "allotment_date": "2026-12-07",
       "listing_date": "2026-12-09",
-      "price_band": "₹60 - ₹65",
+      "price_band": "₹60.00 - ₹65.00",
       "upper_price": 65.0,
       "lot_size": 225,
       "min_retail_investment": 14625.0,
@@ -47,7 +47,7 @@
       "total_sub": "0.13x",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Strong GMP of over 23% and a comfortable 35% retail quota make this an attractive 1-lot listing play."
+      "verdict_reason": "Strong GMP above 20% combined with a 35% retail allocation makes this an attractive application for 1-lot listing gains."
     },
     {
       "name": "Encube Ethicals",
@@ -57,21 +57,21 @@
       "close_date": "2026-12-07",
       "allotment_date": "2026-12-08",
       "listing_date": "2026-12-10",
-      "price_band": "₹625 - ₹657",
+      "price_band": "₹625.00 - ₹657.00",
       "upper_price": 657.0,
       "lot_size": 22,
       "min_retail_investment": 14454.0,
-      "gmp_inr": 183.0,
-      "gmp_percent": 27.85,
-      "est_1_lot_gain": 4026.0,
-      "est_listing_price": 840.0,
+      "gmp_inr": 181.0,
+      "gmp_percent": 27.55,
+      "est_1_lot_gain": 3982.0,
+      "est_listing_price": 838.0,
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
       "total_sub": "0x",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Robust GMP near 28% and healthy 35% retail allocation provide a strong setup for retail listing gains."
+      "verdict_reason": "High GMP well above 20% and a healthy 35% retail quota position this as a strong candidate for retail listing gains."
     },
     {
       "name": "Integris Medtech",
@@ -81,7 +81,7 @@
       "close_date": "2026-12-08",
       "allotment_date": "2026-12-09",
       "listing_date": "2026-12-11",
-      "price_band": "₹450 - ₹473",
+      "price_band": "₹450.00 - ₹473.00",
       "upper_price": 473.0,
       "lot_size": 31,
       "min_retail_investment": 14663.0,
@@ -95,7 +95,7 @@
       "total_sub": "0x",
       "retail_quota": "10%",
       "listing_gain_signal": "RISKY / SKIP",
-      "verdict_reason": "Low GMP under 5% and a restrictive 10% retail quota make this a risky proposition for listing gains."
+      "verdict_reason": "Low GMP under 12% coupled with a tiny 10% retail quota makes this issue risky for 1-lot retail bidders."
     },
     {
       "name": "Tmc Transformers",
@@ -105,7 +105,7 @@
       "close_date": "2026-12-08",
       "allotment_date": "2026-12-09",
       "listing_date": "2026-12-11",
-      "price_band": "₹611 - ₹642",
+      "price_band": "₹611.00 - ₹642.00",
       "upper_price": 642.0,
       "lot_size": 23,
       "min_retail_investment": 14766.0,
@@ -119,7 +119,7 @@
       "total_sub": "0x",
       "retail_quota": "35%",
       "listing_gain_signal": "RISKY / SKIP",
-      "verdict_reason": "Very low GMP of under 4% indicates lack of adequate grey market enthusiasm for short-term gains."
+      "verdict_reason": "Weak grey market premium below 12% offers insufficient upside for a 1-lot retail listing bidder."
     },
     {
       "name": "Travelstack Tech",
@@ -129,7 +129,7 @@
       "close_date": "2026-12-08",
       "allotment_date": "2026-12-09",
       "listing_date": "2026-12-11",
-      "price_band": "₹166 - ₹175",
+      "price_band": "₹166.00 - ₹175.00",
       "upper_price": 175.0,
       "lot_size": 85,
       "min_retail_investment": 14875.0,
@@ -143,7 +143,7 @@
       "total_sub": "0x",
       "retail_quota": "35%",
       "listing_gain_signal": "UPCOMING",
-      "verdict_reason": "Issue is upcoming with zero current grey market premium recorded."
+      "verdict_reason": "Issue opens soon with zero current GMP, requiring investors to wait for active grey market pricing before deciding."
     },
     {
       "name": "Gujarat Victory Forgings",
@@ -153,69 +153,21 @@
       "close_date": "2026-12-09",
       "allotment_date": "2026-12-10",
       "listing_date": "2026-12-14",
-      "price_band": "TBA",
-      "upper_price": 0.0,
-      "lot_size": 0,
-      "min_retail_investment": 0.0,
+      "price_band": "₹142.00 - ₹152.00",
+      "upper_price": 152.0,
+      "lot_size": 95,
+      "min_retail_investment": 14440.0,
       "gmp_inr": 0.0,
       "gmp_percent": 0.0,
       "est_1_lot_gain": 0.0,
-      "est_listing_price": 0.0,
+      "est_listing_price": 152.0,
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
       "total_sub": "0x",
       "retail_quota": "35%",
       "listing_gain_signal": "UPCOMING",
-      "verdict_reason": "Price band and details are yet to be announced."
-    },
-    {
-      "name": "Hindustan Coca Cola",
-      "segment": "Mainboard",
-      "status": "Upcoming",
-      "open_date": "TBA",
-      "close_date": "TBA",
-      "allotment_date": "TBA",
-      "listing_date": "TBA",
-      "price_band": "TBA",
-      "upper_price": 0.0,
-      "lot_size": 0,
-      "min_retail_investment": 0.0,
-      "gmp_inr": 0.0,
-      "gmp_percent": 0.0,
-      "est_1_lot_gain": 0.0,
-      "est_listing_price": 0.0,
-      "qib_sub": "Not Open",
-      "nii_sub": "Not Open",
-      "retail_sub": "Not Open",
-      "total_sub": "0x",
-      "retail_quota": "35%",
-      "listing_gain_signal": "UPCOMING",
-      "verdict_reason": "Dates and pricing details are yet to be announced."
-    },
-    {
-      "name": "Milestone Gears",
-      "segment": "Mainboard",
-      "status": "Upcoming",
-      "open_date": "TBA",
-      "close_date": "TBA",
-      "allotment_date": "TBA",
-      "listing_date": "TBA",
-      "price_band": "TBA",
-      "upper_price": 0.0,
-      "lot_size": 0,
-      "min_retail_investment": 0.0,
-      "gmp_inr": 0.0,
-      "gmp_percent": 0.0,
-      "est_1_lot_gain": 0.0,
-      "est_listing_price": 0.0,
-      "qib_sub": "Not Open",
-      "nii_sub": "Not Open",
-      "retail_sub": "Not Open",
-      "total_sub": "0x",
-      "retail_quota": "35%",
-      "listing_gain_signal": "UPCOMING",
-      "verdict_reason": "Dates and pricing details are yet to be announced."
+      "verdict_reason": "Early upcoming issue with no established GMP yet, making it a wait-and-watch prospect."
     }
   ]
 }
