@@ -1,5 +1,5 @@
 {
-  "last_updated_ist": "05 Dec 2026, 10:31 AM IST",
+  "last_updated_ist": "05 Dec 2026, 04:46 PM IST",
   "ipos": [
     {
       "name": "Encube Ethicals",
@@ -85,17 +85,17 @@
       "upper_price": 642.0,
       "lot_size": 23,
       "min_retail_investment": 14766.0,
-      "gmp_inr": 28.0,
-      "gmp_percent": 4.36,
-      "est_1_lot_gain": 644.0,
-      "est_listing_price": 670.0,
+      "gmp_inr": 31.5,
+      "gmp_percent": 4.91,
+      "est_1_lot_gain": 724.5,
+      "est_listing_price": 673.5,
       "qib_sub": "Not Open",
       "nii_sub": "0.11x",
       "retail_sub": "0.60x",
       "total_sub": "0.15x",
       "retail_quota": "10%",
       "listing_gain_signal": "RISKY / SKIP",
-      "verdict_reason": "Low +4.4% GMP combined with a small 10% retail quota makes allotment odds and upside unattractive."
+      "verdict_reason": "Low +4.9% GMP combined with a small 10% retail quota makes allotment odds and upside unattractive."
     },
     {
       "name": "Gujarat Victory Forgings",
@@ -177,7 +177,7 @@
       "close_date": "2026-12-11",
       "allotment_date": "2026-12-14",
       "listing_date": "2026-12-16",
-      "price_band": "₹130.00",
+      "price_band": "₹123.00 - ₹130.00",
       "upper_price": 130.0,
       "lot_size": 115,
       "min_retail_investment": 14950.0,
@@ -205,17 +205,17 @@
       "upper_price": 351.0,
       "lot_size": 42,
       "min_retail_investment": 14742.0,
-      "gmp_inr": 0.0,
-      "gmp_percent": 0.0,
-      "est_1_lot_gain": 0.0,
-      "est_listing_price": 351.0,
+      "gmp_inr": 7.0,
+      "gmp_percent": 1.99,
+      "est_1_lot_gain": 294.0,
+      "est_listing_price": 358.0,
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
       "total_sub": "Not Open",
       "retail_quota": "35%",
-      "listing_gain_signal": "UPCOMING",
-      "verdict_reason": "Issue opens on 2026-12-09 with no active GMP yet; wait for grey market cues."
+      "listing_gain_signal": "RISKY / SKIP",
+      "verdict_reason": "Weak +2.0% GMP falls below the 12% listing-gain safety buffer for a 1-lot retail application."
     },
     {
       "name": "Matangi Rubber",
@@ -229,17 +229,17 @@
       "upper_price": 172.0,
       "lot_size": 87,
       "min_retail_investment": 14964.0,
-      "gmp_inr": 23.5,
-      "gmp_percent": 13.66,
-      "est_1_lot_gain": 2044.5,
-      "est_listing_price": 195.5,
+      "gmp_inr": 22.0,
+      "gmp_percent": 12.79,
+      "est_1_lot_gain": 1914.0,
+      "est_listing_price": 194.0,
       "qib_sub": "166.19x",
       "nii_sub": "527.15x",
       "retail_sub": "115.63x",
       "total_sub": "218.26x",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Strong QIB demand (166.19x) and +13.7% GMP with 35% retail quota support a 1-lot apply."
+      "verdict_reason": "Strong QIB demand (166.19x) and +12.8% GMP with 35% retail quota support a 1-lot apply."
     },
     {
       "name": "Monomark Engineering",
@@ -277,17 +277,17 @@
       "upper_price": 111.0,
       "lot_size": 135,
       "min_retail_investment": 14985.0,
-      "gmp_inr": 0.2,
-      "gmp_percent": 0.18,
-      "est_1_lot_gain": 27.0,
-      "est_listing_price": 111.2,
+      "gmp_inr": 0.9,
+      "gmp_percent": 0.81,
+      "est_1_lot_gain": 121.5,
+      "est_listing_price": 111.9,
       "qib_sub": "1.69x",
       "nii_sub": "0.33x",
       "retail_sub": "0.29x",
       "total_sub": "0.70x",
       "retail_quota": "35%",
       "listing_gain_signal": "RISKY / SKIP",
-      "verdict_reason": "Weak +0.2% GMP falls below the 12% listing-gain safety buffer for a 1-lot retail application."
+      "verdict_reason": "Weak +0.8% GMP falls below the 12% listing-gain safety buffer for a 1-lot retail application."
     }
   ]
 }
