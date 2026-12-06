@@ -1,5 +1,5 @@
 {
-  "last_updated_ist": "06 Dec 2026, 10:31 AM IST",
+  "last_updated_ist": "06 Dec 2026, 04:46 PM IST",
   "ipos": [
     {
       "name": "Encube Ethicals",
@@ -205,17 +205,17 @@
       "upper_price": 351.0,
       "lot_size": 42,
       "min_retail_investment": 14742.0,
-      "gmp_inr": 7.0,
-      "gmp_percent": 1.99,
-      "est_1_lot_gain": 294.0,
-      "est_listing_price": 358.0,
+      "gmp_inr": 5.0,
+      "gmp_percent": 1.42,
+      "est_1_lot_gain": 210.0,
+      "est_listing_price": 356.0,
       "qib_sub": "Not Open",
       "nii_sub": "Not Open",
       "retail_sub": "Not Open",
       "total_sub": "Not Open",
       "retail_quota": "35%",
       "listing_gain_signal": "RISKY / SKIP",
-      "verdict_reason": "Weak +2.0% GMP falls below the 12% listing-gain safety buffer for a 1-lot retail application."
+      "verdict_reason": "Weak +1.4% GMP falls below the 12% listing-gain safety buffer for a 1-lot retail application."
     },
     {
       "name": "Matangi Rubber",
