@@ -399,7 +399,10 @@
 
       <!-- Live Subscription Matrix -->
       <div class="space-y-1.5 text-xs">
-        <h4 class="font-semibold text-slate-400 uppercase text-[10px] tracking-wider">Subscription Times</h4>
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-slate-400 uppercase text-[10px] tracking-wider">Subscription Times</h4>
+          <span id="modal-sub-source" class="text-[10px] font-mono text-indigo-300">NSE Official</span>
+        </div>
         <div class="grid grid-cols-4 gap-2 text-center text-xs font-mono">
           <div class="bg-slate-950 p-2 rounded border border-slate-800">
             <span class="text-slate-500 text-[10px] block">QIB</span>
@@ -480,7 +483,7 @@
         <span class="font-semibold text-slate-400">IPO Listing Gain Radar</span> &copy; 2026. Tailored strictly for 1-lot retail listing gains.
       </div>
       <div class="text-[11px] text-slate-500">
-        Data sources: IPO Watch, Chittorgarh, InvestorGain &bull; Refresh schedule: 10:30, 13:30, 15:30, 16:45 IST
+        Data sources: IPO Market, IPO Premium, NSE India &bull; Refresh schedule: 10:30, 13:30, 15:30, 16:45 IST
       </div>
     </div>
   </footer>
@@ -822,6 +825,14 @@
         const nearest = futureOrToday[0];
         document.getElementById('countdown-target').textContent = `${nearest.name} (Closes ${formatDMY(nearest.close_date)})`;
         startCountdownTimer(nearest.close_date);
+
+        const nextCandidate = futureOrToday.find(i => (i.open_date || '') >= (nearest.allotment_date || ''));
+        const insightEl = document.getElementById('rotation-insight-text');
+        if (insightEl) {
+          insightEl.textContent = nextCandidate
+            ? `${nearest.name} closes ${formatShortDM(nearest.close_date)} (Allot ${formatShortDM(nearest.allotment_date)}). Unblocked funds can rotate directly into ${nextCandidate.name} (closes ${formatShortDM(nextCandidate.close_date)})!`
+            : `${nearest.name} closes ${formatShortDM(nearest.close_date)} at 5:00 PM IST. Unblocked funds from unallotted bids rotate cleanly into the next qualifying issue.`;
+        }
       } else {
         startCountdownTimer(null);
       }
@@ -892,11 +903,12 @@
           <td class="py-3.5 px-4 text-right font-mono">
             <span class="font-bold ${ipo.gmp_inr > 0 ? 'text-emerald-400' : 'text-slate-400'}">+₹${ipo.gmp_inr}</span>
             <div class="text-[11px] ${ipo.gmp_percent >= 20 ? 'text-emerald-400 font-semibold' : 'text-slate-400'}">(+${ipo.gmp_percent}%)</div>
+            ${ipo.gmp_source ? `<div class="text-[9px] text-slate-500 truncate max-w-[130px] ml-auto" title="${ipo.gmp_source}">${ipo.gmp_source}</div>` : ''}
           </td>
 
           <td class="py-3.5 px-4 text-right font-mono">
             <span class="font-extrabold text-sm text-emerald-400">+₹${Math.round(ipo.est_1_lot_gain).toLocaleString('en-IN')}</span>
-            <div class="text-[11px] text-slate-500">Est: ₹${ipo.est_listing_price}</div>
+            <div class="text-[11px] text-slate-500">${(ipo.unlisted_price && ipo.unlisted_price > 0) ? `Unlisted: ₹${ipo.unlisted_price}` : `Est: ₹${ipo.est_listing_price}`}</div>
           </td>
 
           <td class="py-3.5 px-4 text-center font-mono text-[11px]">
@@ -905,7 +917,7 @@
               <span title="NII" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">N: ${ipo.nii_sub || '-'}</span>
               <span title="Retail" class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">R: ${ipo.retail_sub || '-'}</span>
             </div>
-            <div class="text-[10px] text-slate-500 mt-1">Retail Quota: ${ipo.retail_quota || '35%'}</div>
+            <div class="text-[10px] text-slate-500 mt-1">${ipo.sub_source ? `${ipo.sub_source} &bull; ` : ''}Quota: ${ipo.retail_quota || '35%'}</div>
           </td>
 
           <td class="py-3.5 px-4 text-center">
@@ -955,15 +967,22 @@
             <div>
               <span class="text-[10px] text-slate-500 block">Live GMP</span>
               <span class="font-bold text-emerald-400">+₹${ipo.gmp_inr} (+${ipo.gmp_percent}%)</span>
+              ${ipo.gmp_source ? `<span class="text-[9px] text-slate-500 block truncate">${ipo.gmp_source}</span>` : ''}
             </div>
             <div>
               <span class="text-[10px] text-slate-500 block">Est. 1-Lot Gain</span>
               <span class="font-extrabold text-emerald-400">+₹${Math.round(ipo.est_1_lot_gain).toLocaleString('en-IN')}</span>
+              <span class="text-[9px] text-slate-500 block">${(ipo.unlisted_price && ipo.unlisted_price > 0) ? `Unlisted: ₹${ipo.unlisted_price}` : `Est: ₹${ipo.est_listing_price}`}</span>
             </div>
             <div>
               <span class="text-[10px] text-slate-500 block">Closes At (5 PM)</span>
               <span class="font-semibold ${closesToday ? 'text-rose-400 animate-pulse' : 'text-slate-300'}">${formatDMY(ipo.close_date)}</span>
             </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 px-1">
+            <span>${ipo.sub_source || 'NSE'}: Q:${ipo.qib_sub || '-'} N:${ipo.nii_sub || '-'} R:${ipo.retail_sub || '-'}</span>
+            <span>Quota: ${ipo.retail_quota || '35%'}</span>
           </div>
 
           <div class="flex items-center justify-between text-xs pt-1">
@@ -1000,13 +1019,20 @@
       document.getElementById('modal-lot-size').textContent = `${ipo.lot_size} Shares`;
       document.getElementById('modal-min-inv').textContent = `₹${Math.round(ipo.min_retail_investment).toLocaleString('en-IN')}`;
       document.getElementById('modal-retail-quota').textContent = ipo.retail_quota || '35%';
-      document.getElementById('modal-gmp').textContent = `+₹${ipo.gmp_inr} (${ipo.gmp_percent}%)`;
-      document.getElementById('modal-est-gain').textContent = `+₹${Math.round(ipo.est_1_lot_gain).toLocaleString('en-IN')}`;
+      document.getElementById('modal-gmp').textContent = ipo.gmp_source
+        ? `+₹${ipo.gmp_inr} (${ipo.gmp_percent}%) • ${ipo.gmp_source}`
+        : `+₹${ipo.gmp_inr} (${ipo.gmp_percent}%)`;
+      document.getElementById('modal-est-gain').textContent = (ipo.unlisted_price && ipo.unlisted_price > 0)
+        ? `+₹${Math.round(ipo.est_1_lot_gain).toLocaleString('en-IN')} (Unlisted ₹${ipo.unlisted_price})`
+        : `+₹${Math.round(ipo.est_1_lot_gain).toLocaleString('en-IN')}`;
       
       document.getElementById('modal-open-date').textContent = formatDMY(ipo.open_date);
       document.getElementById('modal-close-date').textContent = formatDMY(ipo.close_date);
       document.getElementById('modal-allotment-date').textContent = formatDMY(ipo.allotment_date);
       document.getElementById('modal-listing-date').textContent = formatDMY(ipo.listing_date);
+
+      const modalSubSrc = document.getElementById('modal-sub-source');
+      if (modalSubSrc) modalSubSrc.textContent = ipo.sub_source || 'NSE Official';
 
       document.getElementById('modal-qib').textContent = ipo.qib_sub || 'Not Open';
       document.getElementById('modal-nii').textContent = ipo.nii_sub || 'Not Open';
@@ -1018,7 +1044,9 @@
 
       // Signal Badge
       const sigBadge = document.getElementById('modal-signal-badge');
-      sigBadge.outerHTML = getSignalBadgeHtml(ipo.listing_gain_signal);
+      if (sigBadge) {
+        sigBadge.innerHTML = getSignalBadgeHtml(ipo.listing_gain_signal);
+      }
 
       document.getElementById('ipo-detail-modal').classList.remove('hidden');
     }
