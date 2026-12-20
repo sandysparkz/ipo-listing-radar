@@ -1,5 +1,5 @@
 {
-  "last_updated_ist": "20 Dec 2026, 10:31 AM IST",
+  "last_updated_ist": "20 Dec 2026, 04:46 PM IST",
   "ipos": [
     {
       "name": "Carlsberg India Limited",
@@ -13,11 +13,11 @@
       "upper_price": 425.0,
       "lot_size": 35,
       "min_retail_investment": 14875.0,
-      "gmp_inr": 90.0,
-      "gmp_percent": 21.18,
-      "est_1_lot_gain": 3150.0,
-      "est_listing_price": 515.0,
-      "unlisted_price": 515.0,
+      "gmp_inr": 89.0,
+      "gmp_percent": 20.94,
+      "est_1_lot_gain": 3115.0,
+      "est_listing_price": 514.0,
+      "unlisted_price": 514.0,
       "gmp_source": "ipomarket.in",
       "qib_sub": "0.18x",
       "nii_sub": "4.36x",
@@ -26,7 +26,7 @@
       "sub_source": "NSE Official",
       "retail_quota": "35%",
       "listing_gain_signal": "STRONG APPLY",
-      "verdict_reason": "Strong +21.2% GMP paired with 35% retail quota offers solid listing-gain upside."
+      "verdict_reason": "Strong +20.9% GMP paired with 35% retail quota offers solid listing-gain upside."
     },
     {
       "name": "Ujin Pharma",
@@ -67,11 +67,11 @@
       "upper_price": 819.0,
       "lot_size": 18,
       "min_retail_investment": 14742.0,
-      "gmp_inr": 27.0,
-      "gmp_percent": 3.3,
-      "est_1_lot_gain": 486.0,
-      "est_listing_price": 846.0,
-      "unlisted_price": 846.0,
+      "gmp_inr": 31.0,
+      "gmp_percent": 3.79,
+      "est_1_lot_gain": 558.0,
+      "est_listing_price": 850.0,
+      "unlisted_price": 850.0,
       "gmp_source": "ipomarket.in",
       "qib_sub": "3.71x",
       "nii_sub": "0.50x",
@@ -80,7 +80,7 @@
       "sub_source": "NSE Official",
       "retail_quota": "35%",
       "listing_gain_signal": "RISKY / SKIP",
-      "verdict_reason": "Weak +3.3% GMP falls below the 12% listing-gain safety buffer for a 1-lot retail application."
+      "verdict_reason": "Weak +3.8% GMP falls below the 12% listing-gain safety buffer for a 1-lot retail application."
     },
     {
       "name": "Hotel Polo Towers",
